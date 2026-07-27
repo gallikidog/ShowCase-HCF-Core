@@ -5,15 +5,16 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8-orange.svg)](https://spigotmc.org)
 [![Author](https://img.shields.io/badge/Author-Valen-purple.svg)](https://github.com/gallikidog)
 
-**Vyzex Core** es una solución monolítica de alto rendimiento para servidores de **Minecraft HCF (Hardcore Factions)** y **KitMap** en versión **1.8.8**. Diseñada desde cero con arquitectura modular, persitencia híbrida NoSQL (MongoDB/FlatFile), optimizaciones NMS de baja latencia, personalización 100% de Scoreboard, Tablist y Mensajes, y un sistema completo de eventos, habilidades y gestión de facciones.
+**Vyzex Core** es una solución monolítica de alto rendimiento para servidores de **Minecraft HCF (Hardcore Factions)** y **KitMap** en versión **1.8.8**. Diseñada desde cero con arquitectura modular, persitencia híbrida NoSQL (MongoDB/FlatFile), optimizaciones NMS de baja latencia, sistema propio de Nametags por relaciones con soporte Apollo/Lunar/Vanilla, personalización 100% de Scoreboard, Tablist y Mensajes, y un sistema completo de eventos, habilidades y gestión de facciones.
 
 ---
 
 ## 📋 Tabla de Contenidos
 - [✨ Características Principales](#-características-principales)
+- [🏷️ Sistema Nativo de Nametags por Relaciones & Focus](#️-sistema-nativo-de-nametags-por-relaciones--focus)
 - [🎮 Modos de Juego (HCF vs KITMAP)](#-modos-de-juego-hcf-vs-kitmap)
 - [📊 Personalización 100% en `config.yml` (Scoreboard, Tablist & Mensajes)](#-personalización-100-en-configyml-scoreboard-tablist--mensajes)
-- [⚔️ Sistema de Facciones](#️-sistema-de-facciones)
+- [⚔️ Sistema de Facciones & `/f focus`](#️-sistema-de-facciones--f-focus)
 - [👑 Sistema de KOTH (King Of The Hill)](#-sistema-de-koth-king-of-the-hill)
 - [📦 Sistema de Cajas (Crates) & Hologramas NMS](#-sistema-de-cajas-crates--hologramas-nms)
 - [🌌 Sistema de Mundo End & WARZONE END](#-sistema-de-mundo-end--warzone-end)
@@ -31,11 +32,61 @@
 
 ## ✨ Características Principales
 
-- **Arquitectura Monolítica**: Todo en un solo JAR (Facciones, DTR, Scoreboard, Tablist, Crates, KOTH, Econ, Habilidades, Deathban, LunarClient Hook).
+- **Arquitectura Monolítica**: Todo en un solo JAR (Facciones, DTR, Scoreboard, Tablist, Nametags, Crates, KOTH, Economía, Habilidades, Deathban, LunarClient Hook).
+- **Sistema Nativo de Nametags**: Manejo de Nametags por relación con Apollo Nametag Module para Lunar moderno, LunarClient-API legacy como fallback y Scoreboard Teams estables para vanilla 1.8.
 - **Personalización al 100%**: Scoreboard dinámico sin parpadeos, Tablist multilínea y **todos los mensajes** del plugin son totalmente editables desde `config.yml`.
 - **Hologramas 1.8 NMS mediante Paquetes**: Hologramas flotantes sobre las cajas generados por paquetes del cliente (`PacketPlayOutSpawnEntityLiving` / `PacketPlayOutEntityDestroy`). Sincronización continua en carga de chunks y teletransportes sin desaparición visual.
 - **Persistencia Híbrida**: Soporta tanto **MongoDB** para escalabilidad de red como almacenamiento local **YAML** automático.
 - **WorldEdit & FAWE Integration**: Selección nativa por WorldEdit / FastAsyncWorldEdit o Claiming Wand interactiva para definir zonas de KOTH y reclamos de facción.
+
+---
+
+## 🏷️ Sistema Nativo de Nametags por Relaciones & Focus
+
+Vyzex Core integra su propio motor de **Nametags por relación** con tres rutas de renderizado:
+
+- **Apollo / Lunar moderno**: usa `Apollo Nametag Module` para multilínea real, incluyendo vista propia en F5 cuando Apollo está instalado.
+- **LunarClient-API legacy**: usa `overrideNametag` y `LCPacketNametagsUpdate` como compatibilidad secundaria.
+- **Vanilla 1.8**: usa Scoreboard Teams por viewer con `prefix + nick + suffix`, respetando el límite de 16 caracteres del protocolo.
+
+### 🎨 Reglas de Color por Relaciones
+- **Miembros de Facción (`Teammate`)**: Nombre en **Verde (`&a`)**.
+- **Aliados (`Ally`)**: Nombre en **Rosa (`&d`)**.
+- **Enemigos / Sin Facción (`Enemy`)**: Nombre en **Amarillo (`&e`)**.
+- **Enfocados (`Focus`)**: Nombre en **Rojo Claro (`&c`)** al usar `/f focus <facción|jugador>`.
+
+### 📈 Reglas de Color para DTR
+- **DTR Positivo (`>= 0.0`)**: DTR formateado en **Verde (`&a`)**.
+- **DTR Negativo (`< 0.0` / Raidable)**: DTR formateado en **Rojo (`&c`)**.
+
+### 👻 Invisibilidad & Vanish
+- Si un jugador consume una **Poción de Invisibilidad**, entra en **Vanish** (`vanished`/`invisible`) o es un Staff oculto mediante AquaCore/Vanish, **su Nametag se oculta al 100% automáticamente**.
+
+### ⚙️ Configuración en `config.yml`
+```yaml
+nametags:
+  enabled: true # Activa o desactiva el sistema nativo de nametags
+  format-with-faction: "&6[&2{faction} &a{dtr}&6] {relation_color}"
+  format-without-faction: "{relation_color}"
+  lunar:
+    enabled: true
+    debug: false
+  lunar-lines:
+    - "&6[&2{faction} {dtr}&6]"
+    - "{relation_color}{player}"
+  vanilla:
+    prefix: "&6[&2{faction}&6] {relation_color}"
+    suffix: " &6[{dtr}&6]"
+  colors:
+    teammate: "&a"
+    ally: "&d"
+    enemy: "&e"
+    focused: "&c"
+    dtr-positive: "&a"
+    dtr-negative: "&c"
+```
+
+> Para obtener nametags multilínea como servidores HCF modernos, instala Apollo en el servidor. Sin Apollo, vanilla 1.8 queda limitado al formato estable de una sola línea por Scoreboard Teams.
 
 ---
 
@@ -108,10 +159,11 @@ scoreboard:
 
 ---
 
-## ⚔️ Sistema de Facciones
+## ⚔️ Sistema de Facciones & `/f focus`
 
 - **Reclamo de Terrenos (Claiming)**: Selección con **Claiming Wand** o **WorldEdit/FAWE**. Pilares holográficos de cristal y partículas al seleccionar esquinas.
 - **Raidable & DTR**: Calculo dinámico de DTR. Al caer a `<= 0.0 DTR`, la facción queda en estado **Raidable**.
+- **Comando Focus**: `/f focus <facción|jugador>` cambia automáticamente los Nametags de los enemigos objetivo a **Rojo Claro (`&c`)**. Usar `/f unfocus` para limpiar el objetivo.
 - **Canales de Chat**: `/f c f` (Facción), `/f c a` (Alianza), `/f c p` (Capitanes), `/f c public` (Público).
 - **Facciones del Sistema**: `Spawn` (Safezone), `WARZONE END` (Warzone automática del End) y facciones personalizadas administrables vía GUI interactiva (`/f adminfactions`).
 
@@ -171,7 +223,8 @@ scoreboard:
 
 | Comando | Alias | Descripción | Permiso |
 | :--- | :--- | :--- | :--- |
-| `/hcf` | - | Muestra la información del perfil del jugador | *Ninguno (Todos)* |
+| `/f focus <facción\|jugador>`| - | Enfoca a una facción o jugador (Nametag rojo claro) | *Ninguno (Todos)* |
+| `/f unfocus` | - | Remueve el focus actual de la facción | *Ninguno (Todos)* |
 | `/f create <nombre>` | `/t`, `/team` | Crea una nueva facción | *Ninguno (Todos)* |
 | `/f disband` | - | Disuelve la facción (Solo Líder) | *Ninguno (Todos)* |
 | `/f show [nombre]` | `/f info` | Muestra la información de una facción | *Ninguno (Todos)* |
@@ -295,6 +348,27 @@ faction:
     death-penalty: 1.0
     regen-per-minute: 0.1
     freeze-minutes-on-death: 30
+
+nametags:
+  enabled: true
+  format-with-faction: "&6[&2{faction} &a{dtr}&6] {relation_color}"
+  format-without-faction: "{relation_color}"
+  lunar:
+    enabled: true
+    debug: false
+  lunar-lines:
+    - "&6[&2{faction} {dtr}&6]"
+    - "{relation_color}{player}"
+  vanilla:
+    prefix: "&6[&2{faction}&6] {relation_color}"
+    suffix: " &6[{dtr}&6]"
+  colors:
+    teammate: "&a"
+    ally: "&d"
+    enemy: "&e"
+    focused: "&c"
+    dtr-positive: "&a"
+    dtr-negative: "&c"
 
 tablist:
   header:
