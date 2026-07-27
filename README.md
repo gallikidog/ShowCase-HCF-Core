@@ -19,6 +19,8 @@
 - [📦 Sistema de Cajas (Crates) & Hologramas NMS](#-sistema-de-cajas-crates--hologramas-nms)
 - [🌌 Sistema de Mundo End & WARZONE END](#-sistema-de-mundo-end--warzone-end)
 - [🪄 Sistema de Encantamientos Avanzados (Tim The Enchanter)](#-sistema-de-encantamientos-avanzados-tim-the-enchanter)
+- [🎒 Administración de Kits & Persistencia en MongoDB (`/kitsadmin`)](#-administración-de-kits--persistencia-en-mongodb-kitsadmin)
+- [🔮 Mecánicas Avanzadas de Ender Pearls (Fence Gates & Hilos)](#-mecánicas-avanzadas-de-ender-pearls-fence-gates--hilos)
 - [💥 Habilidades Únicas & Efectos de Armadura](#-habilidades-únicas--efectos-de-armadura)
 - [🛣️ Generador Asíncrono de Carreteras (RoadGen 3D)](#️-generador-asíncrono-de-carreteras-roadgen-3d)
 - [📜 Guía Completa de Comandos & Permisos](#-guía-completa-de-comandos--permisos)
@@ -202,12 +204,46 @@ scoreboard:
 
 ---
 
+## 🎒 Administración de Kits & Persistencia en MongoDB (`/kitsadmin`)
+
+Vyzex Core incluye un sistema avanzado e interactivo de **Administración y Creación de Kits** con almacenamiento híbrido en **MongoDB** y respaldo en `config.yml`:
+
+- **Flujo de Selección Interactivo**:
+  1. Ejecuta `/kitsadmin` para abrir el menú GUI interactivo con los kits del servidor (*Diamond*, *Bard*, *Archer*, *Rogue*, *Miner*).
+  2. Haz clic en el kit que deseas editar. La interfaz se cerrará y recibirás las instrucciones en el chat:
+     `Equipa tu inventario con las cosas que quieres guardar para este kit y escribe /kitsadmin save`
+  3. Equipas tu personaje con la armadura deseada (Casco, Pechera, Pantalones y Botas) y organizas tus ítems/armas/pociones en la barra e inventario.
+  4. Ejecutas `/kitsadmin save` para confirmar y guardar el kit.
+- **Serialización Total de ítems**: Guarda materiales, cantidades, durabilidad, nombres personalizados, lore y todos los niveles de encantamientos.
+- **Persistencia NoSQL (MongoDB)**: Los kits se guardan en la colección `kits` de la base de datos MongoDB. Si MongoDB no está habilitado, usa `config.yml` automáticamente como fallback.
+- **Entrega de Kits (`/kits <nombre>`)**: Carga los kits personalizados desde MongoDB/YAML equipando directamente la armadura en las ranuras correspondientes y poblando el inventario.
+
+---
+
+## 🔮 Mecánicas Avanzadas de Ender Pearls (Fence Gates & Hilos)
+
+1. **Puertas de Valla ABIERTAS (Fence Gate Pass-through)**:
+   - Si una puerta de valla (*Fence Gate* de cualquier madera) está **ABIERTA**, las Ender Pearls traspasan la valla en mid-air y **continúan volando naturalmente por el aire en su parábola original** hacia su objetivo lejano.
+   - A corta distancia (incluso al lanzar agachado / *shifteando* pegado a la valla), el teletransporte se realiza de forma limpia y directa 1.5 bloques del otro lado de la valla sin trabarse ni generar bucles de animación.
+   - Si la puerta de valla está **CERRADA**, la Ender Pearl colisiona de forma normal sin atravesarla.
+2. **Colisión en Hilos de Trampa (`TRIPWIRE` / `STRING`)**:
+   - Las Ender Pearls **colisionan inmediatamente al hacer contacto** con un hilo de trampa o gancho de trampa (`Material.TRIPWIRE` / `TRIPWIRE_HOOK`).
+   - Teletransporta al jugador al bloque exacto del hilo con sonido de Enderman (`ENDERMAN_TELEPORT`), partículas y daño normal sin atravesarlo.
+3. **Restricción en Safezones & Cooldown**:
+   - Bloqueo total del lanzamiento de Ender Pearls dentro de reclamaciones Safezone. Cooldown configurable desde `config.yml` (`timers.enderpearl-cooldown-seconds`).
+
+---
+
 ## 💥 Habilidades Únicas & Efectos de Armadura
 
 1. **Switcher Ball**: Lanza una bola de nieve a un enemigo para cambiar posiciones.
 2. **Pocket Bard**: Pepita de oro que otorga Fuerza II y Resistencia I a tu facción.
 3. **Anti-Ability Ball**: Huevo que inhibe las habilidades del enemigo durante 10 segundos.
-4. **Armor Effects (`/armoreffect`)**: Efectos de poción permanentes al equipar piezas de armadura.
+4. **Armor Effects (`/armoreffect <efecto> [nivel]`)**:
+   - Aplica efectos de poción permanentes con **duración infinita (`Integer.MAX_VALUE`)** al equipar piezas de armadura.
+   - **Sin Parpadeos**: Al no re-enviar paquetes cada segundo, se eliminó el bug de refresco de milisegundos donde el efecto desaparecía en el cliente.
+   - Nivel asignable: **Speed II** y **Strength II** asignados por defecto en HCF.
+   - Remoción automática e instantánea al desequipar la pieza de armadura.
 
 ---
 
@@ -338,6 +374,15 @@ spawn:
   teleport-delay-seconds: 10
   cooldown-seconds: 30
 
+timers:
+  pvp-timer-seconds: 1800 # Duración del PvP Timer en segundos (30 min)
+  combat-tag-seconds: 30  # Duración del Combat Tag en segundos
+  stuck-teleport-seconds: 30
+  logout-teleport-seconds: 30
+  apple-cooldown-seconds: 10
+  gapple-cooldown-seconds: 3600
+  enderpearl-cooldown-seconds: 15
+
 faction:
   max-members: 10
   max-allies: 1
@@ -387,6 +432,9 @@ scoreboard:
     - "{eotw}"
     - "{pvp-timer}"
     - "{combat-tag}"
+    - "{apple}"
+    - "{gapple}"
+    - "{enderpearl}"
     - "{spawn-tag}"
     - "{koth}"
     - "&eFac: &b{faction}"
@@ -403,6 +451,7 @@ messages:
 ```
 
 ---
+
 <p center="align">
   Desarrollado con ❤️ para <b>Vyzex Network</b> por <b>Valen</b>.
 </p>
