@@ -5,13 +5,14 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8-orange.svg)](https://spigotmc.org)
 [![Author](https://img.shields.io/badge/Author-Valen-purple.svg)](https://github.com/gallikidog)
 
-**Vyzex Core** es una solución monolítica de alto rendimiento para servidores de **Minecraft HCF (Hardcore Factions)** y **KitMap** en versión **1.8.8**. Diseñada desde cero con arquitectura modular, persitencia híbrida NoSQL (MongoDB/FlatFile), optimizaciones NMS de baja latencia y un sistema completo de eventos, habilidades y gestión de facciones.
+**Vyzex Core** es una solución monolítica de alto rendimiento para servidores de **Minecraft HCF (Hardcore Factions)** y **KitMap** en versión **1.8.8**. Diseñada desde cero con arquitectura modular, persitencia híbrida NoSQL (MongoDB/FlatFile), optimizaciones NMS de baja latencia, personalización 100% de Scoreboard, Tablist y Mensajes, y un sistema completo de eventos, habilidades y gestión de facciones.
 
 ---
 
 ## 📋 Tabla de Contenidos
 - [✨ Características Principales](#-características-principales)
 - [🎮 Modos de Juego (HCF vs KITMAP)](#-modos-de-juego-hcf-vs-kitmap)
+- [📊 Personalización 100% en `config.yml` (Scoreboard, Tablist & Mensajes)](#-personalización-100-en-configyml-scoreboard-tablist--mensajes)
 - [⚔️ Sistema de Facciones](#️-sistema-de-facciones)
 - [👑 Sistema de KOTH (King Of The Hill)](#-sistema-de-koth-king-of-the-hill)
 - [📦 Sistema de Cajas (Crates) & Hologramas NMS](#-sistema-de-cajas-crates--hologramas-nms)
@@ -23,7 +24,7 @@
   - [👥 Comandos para Jugadores](#-comandos-para-jugadores)
   - [🛡️ Comandos para Staff / Admin](#️-comandos-para-staff--admin)
 - [🔑 Matriz Completa de Permisos](#-matriz-completa-de-permisos)
-- [⚙️ Explicación de la Configuración (`config.yml`)](#️-explicación-de-la-configuración-configyml)
+- [⚙️ Estructura del `config.yml`](#-estructura-del-configyml)
 - [🛠️ Compilación e Instalación](#️-compilación-e-instalación)
 
 ---
@@ -31,10 +32,10 @@
 ## ✨ Características Principales
 
 - **Arquitectura Monolítica**: Todo en un solo JAR (Facciones, DTR, Scoreboard, Tablist, Crates, KOTH, Econ, Habilidades, Deathban, LunarClient Hook).
-- **Hologramas 1.8 NMS mediante Paquetes**: Hologramas flotantes sobre las crates generados por paquetes del cliente (`PacketPlayOutSpawnEntityLiving` / `PacketPlayOutEntityDestroy`). Sincronización continua en carga de chunks y teletransportes sin desparición visual.
+- **Personalización al 100%**: Scoreboard dinámico sin parpadeos, Tablist multilínea y **todos los mensajes** del plugin son totalmente editables desde `config.yml`.
+- **Hologramas 1.8 NMS mediante Paquetes**: Hologramas flotantes sobre las cajas generados por paquetes del cliente (`PacketPlayOutSpawnEntityLiving` / `PacketPlayOutEntityDestroy`). Sincronización continua en carga de chunks y teletransportes sin desaparición visual.
 - **Persistencia Híbrida**: Soporta tanto **MongoDB** para escalabilidad de red como almacenamiento local **YAML** automático.
 - **WorldEdit & FAWE Integration**: Selección nativa por WorldEdit / FastAsyncWorldEdit o Claiming Wand interactiva para definir zonas de KOTH y reclamos de facción.
-- **Scoreboard & Tablist Dinámicos**: Display de estadísticas en tiempo real sin parpadeo (Flickerless Scoreboard) indicando DTR, bando, balance, kills e IP (`mc.vyzex.cc`).
 
 ---
 
@@ -47,78 +48,120 @@ core-mode: "HCF" # Opciones: "HCF" o "KITMAP"
 ```
 
 - **Modo HCF**: Sistema de **Deathban** activo. Al morir, los jugadores son expulsados por un tiempo configurable basado en su rango (`VIP`, `MVP`, `Media`, etc.) o pueden ser revividos usando vidas (`/revive`).
-- **Modo KITMAP**: El sistema de **Deathban** se **desactiva automáticamente**. Las muertes no expulsan a los jugadores ni consumen vidas. Los avisos de muerte cambian a broadcasts limpios de PvP (`[Kill] ...` o `[Death] ...`).
+- **Modo KITMAP**: El sistema de **Deathban** se **desactiva automáticamente**. Las muertes no expulsan a los jugadores ni consumen vidas.
+
+---
+
+## 📊 Personalización 100% en `config.yml` (Scoreboard, Tablist & Mensajes)
+
+Tanto el **Tablist**, el **Scoreboard** como **cada mensaje transmitido en el servidor** se pueden personalizar en `config.yml`:
+
+### 📌 Tablist Multilínea & Placeholders
+```yaml
+tablist:
+  header:
+    - "&b&lVYZEX NETWORK"
+    - "&7Servidor HCF / KitMap 1.8.8"
+  footer:
+    - "&7Conectado como &b{player} &7| Ping: &b{ping}ms"
+    - "&emc.vyzex.cc &7| &estore.vyzex.cc"
+```
+**Placeholders disponibles en Tablist**: `{player}`, `{ping}`, `{online}`, `{max_online}`, `{faction}`, `{dtr}`, `{balance}`, `{kills}`, `{deaths}`, `{lives}`.
+
+---
+
+### 📌 Scoreboard Editable Línea por Línea
+```yaml
+scoreboard:
+  title: "&b&lVyzex &7[1.8.8]"
+  lines:
+    - "&7&m----------------------"
+    - "&eUbicación: &f{claim}"
+    - "{sotw}"
+    - "{eotw}"
+    - "{pvp-timer}"
+    - "{combat-tag}"
+    - "{spawn-tag}"
+    - "{koth}"
+    - "&eFac: &b{faction}"
+    - "&eDTR: {dtr}"
+    - "&eBalance: &a${balance}"
+    - "&eKills: &b{kills}"
+    - "&7&m----------------------"
+    - "&emc.vyzex.cc"
+  timers:
+    sotw: "&d&lSOTW: &f{sotw_time}"
+    eotw: "&4&lEOTW: &cRaidable Mode"
+    pvp-timer: "&a&lPvP Timer: &f{pvp_time}"
+    combat-tag: "&c&lCombat Tag: &f{combat_time}"
+    spawn-tag: "&eSpawn: &c{spawn_time}s"
+    koth: "&9&lKOTH &7({koth_name}): &f{koth_time}"
+```
+**Placeholders disponibles en Scoreboard**:
+- `{claim}` / `{location}`: Nombre del terreno donde está parado el jugador.
+- `{faction}`: Nombre de la facción del jugador.
+- `{dtr}`: DTR actual de la facción.
+- `{balance}`: Dinero en el saldo del jugador.
+- `{kills}`, `{deaths}`, `{lives}`: Estadísticas del jugador.
+- `{footer}`, `{domain}`: IP / Dominio del servidor.
+- Timers dinámicos: `{sotw}`, `{eotw}`, `{pvp-timer}`, `{combat-tag}`, `{spawn-tag}`, `{koth}` (solo se muestran si están activos).
 
 ---
 
 ## ⚔️ Sistema de Facciones
 
-Un motor completo de facciones diseñado para la competitividad HCF:
-
 - **Reclamo de Terrenos (Claiming)**: Selección con **Claiming Wand** o **WorldEdit/FAWE**. Pilares holográficos de cristal y partículas al seleccionar esquinas.
-- **Raidable & DTR**: Calculo dinámico de DTR (Deaths Until Raidable). Al caer a `<= 0.0 DTR`, la facción queda en estado **Raidable** permitiendo abrir sus cofres y destruir bloques.
-- **Canales de Chat**:
-  - `/f c f` (Chat de Facción)
-  - `/f c a` (Chat de Alianza)
-  - `/f c p` (Chat de Capitanes/Oficiales)
-  - `/f c public` (Chat Público)
-- **Facciones del Sistema**: `Spawn` (Safezone), `WARZONE END` (Warzone automática del End) y facciones personalizadas del sistema administrables vía GUI interactiva (`/f adminfactions`).
+- **Raidable & DTR**: Calculo dinámico de DTR. Al caer a `<= 0.0 DTR`, la facción queda en estado **Raidable**.
+- **Canales de Chat**: `/f c f` (Facción), `/f c a` (Alianza), `/f c p` (Capitanes), `/f c public` (Público).
+- **Facciones del Sistema**: `Spawn` (Safezone), `WARZONE END` (Warzone automática del End) y facciones personalizadas administrables vía GUI interactiva (`/f adminfactions`).
 
 ---
 
 ## 👑 Sistema de KOTH (King Of The Hill)
 
-- **Asistente de Creación en 2 Fases**:
-  1. Configuración de recompensa económica por chat.
-  2. Apertura del menú GUI interactivo para colocar los ítems de premio del evento.
-- **Captura & Premios**: Al capturar el KOTH, el dinero se deposita **directamente en el banco de la facción ganadora** y los ítems físicos se entregan al jugador victorioso (o caen al suelo si el inventario está lleno).
-- **Subcomando de Eliminación**: `/koth delete <nombre>` borra limpiamente los eventos KOTH activos de la configuración.
+- **Asistente de Creación en 2 Fases**: Recompensa económica en chat e ítems de premio vía GUI.
+- **Premios Automáticos**: Dinero al banco de la facción victoriosa e ítems entregados al jugador.
+- **Eliminación limpia**: Comando `/koth delete <nombre>`.
 
 ---
 
 ## 📦 Sistema de Cajas (Crates) & Hologramas NMS
 
-- **Cajas Personalizadas**: Recompensas configurables con probabilidad porcentual de caída.
-- **Hologramas Inalterables por Chunks**: Implementación NMS de bajo nivel. Proximidad de 64 bloques con actualización constante al cargar chunks, teletransportarse o cambiar de mundo.
-- **Evento Keyall**: Comando `/keyall <caja> <cantidad>` para repartir llaves a todos los jugadores conectados.
+- **Cajas Personalizadas**: Recompensas configurables con porcentajes de caída.
+- **Hologramas Inalterables por Chunks**: Proximidad de 64 bloques con actualización constante mediante paquetes NMS al cargar chunks o cambiar de mundo.
+- **Evento Keyall**: Comando `/keyall <caja> <cantidad>` para repartir llaves globales.
 
 ---
 
 ## 🌌 Sistema de Mundo End & WARZONE END
 
-- **Warzone Automática**: El mapa del End se convierte automáticamente en la facción del sistema `WARZONE END`.
-- **Protección & PvP**: Construir o destruir bloques en el End está bloqueado para los usuarios, pero el **PvP permanece 100% activo**.
-- **Salida por Agua (`End Exit`)**: Entrar en contacto con agua (o portales de salida) en el End teletransporta limpia y suavemente al jugador a la ubicación fijada con `/setendexit` (evitando congelamientos del chat o pantalla de créditos).
-- **Muerte en el Vacío**: Caer al vacío en el End ocasiona la muerte normal del jugador (activando el Deathban en HCF o muerte limpia en KitMap).
+- **Warzone Automática**: Reclamado automático como `WARZONE END`.
+- **Protección & PvP**: Construir/destruir bloqueado; PvP 100% activo.
+- **Salida por Agua (`End Exit`)**: Contacto con agua o portales en el End teletransportan limpia y suavemente a la ubicación fijada con `/setendexit`.
+- **Muerte en el Vacío**: Caer al vacío en el End ocasiona la muerte normal del jugador.
 
 ---
 
 ## 🪄 Sistema de Encantamientos Avanzados (Tim The Enchanter)
 
-Integración total del clásico plugin **Tim The Enchanter**:
-
-- **Niveles Custom e Inseguros**: Permite aplicar encantamientos sin respetar las restricciones vainilla de Minecraft (ej: Sharpness 10, Protection 10, Knockback 1000).
-- **Encantamiento Masivo**: Comando `/enchant all [nivel]` aplica todos los encantamientos existentes de Minecraft al ítem en mano.
-- **Encantamientos Naturales**: Comando `/enchant natural [nivel]` aplica solo los encantamientos aplicables al tipo de ítem.
-- **Diccionario Completo de Alias**: Soporta nombres cortos como `sharp`, `prot`, `eff`, `unb`, `kb`, `fa`, `loot`, `fort`, `power`, `thorns`, etc.
+- **Niveles Custom e Inseguros**: Encantamientos sin límites vainilla (ej: Sharpness 10, Protection 10, Knockback 1000).
+- **Subcomandos**: `/enchant <encantamiento> <nivel|max>`, `/enchant all [nivel]`, `/enchant natural [nivel]`.
+- **Alias**: Nombres cortos (`sharp`, `prot`, `eff`, `unb`, `kb`, `fa`, `loot`, `fort`, `power`, `thorns`).
 
 ---
 
 ## 💥 Habilidades Únicas & Efectos de Armadura
 
-### Habilidades (Items de Cooldown)
-1. **Switcher Ball**: Lanza una bola de nieve a un enemigo para intercambiar posiciones al impactar.
-2. **Pocket Bard**: Pepita de oro que otorga **Fuerza II** y **Resistencia I** a los miembros cercanos de tu facción.
-3. **Anti-Ability Ball**: Huevo que deshabilita el uso de habilidades de un enemigo durante 10 segundos.
-
-### Efectos de Armadura (`/armoreffect`)
-Asigna etiquetas NBT a piezas de armadura para otorgar efectos de poción permanentes mientras se lleven equipadas.
+1. **Switcher Ball**: Lanza una bola de nieve a un enemigo para cambiar posiciones.
+2. **Pocket Bard**: Pepita de oro que otorga Fuerza II y Resistencia I a tu facción.
+3. **Anti-Ability Ball**: Huevo que inhibe las habilidades del enemigo durante 10 segundos.
+4. **Armor Effects (`/armoreffect`)**: Efectos de poción permanentes al equipar piezas de armadura.
 
 ---
 
 ## 🛣️ Generador Asíncrono de Carreteras (RoadGen 3D)
 
-Comando para administradores `/roadgen <N|S|E|W> <largo> <ancho> <bloque_base> <bloque_borde>` que crea carreteras 3D en la dirección especificada de forma asíncrona (1,000 bloques por tick), evitando cualquier caída de TPS en el servidor.
+`/roadgen <N|S|E|W> <largo> <ancho> <bloque_base> <bloque_borde>` genera carreteras 3D de forma asíncrona (1,000 bloques por tick) sin caídas de TPS.
 
 ---
 
@@ -226,100 +269,66 @@ Comando para administradores `/roadgen <N|S|E|W> <largo> <ancho> <bloque_base> <
 
 ---
 
-## ⚙️ Explicación de la Configuración (`config.yml`)
-
-El archivo `src/main/resources/config.yml` controla todo el comportamiento global del núcleo:
+## ⚙️ Estructura del `config.yml`
 
 ```yaml
-# Modalidad del servidor: HCF o KITMAP
 core-mode: "HCF"
 server-name: "Vyzex"
 
-# ---------------------------------------------------------
-# Base de Datos (MongoDB y Redis)
-# ---------------------------------------------------------
 database:
   mongodb:
-    enabled: false # Cambiar a true si se utiliza servidor MongoDB
+    enabled: false
     uri: "mongodb://localhost:27017"
     database: "hcf_core"
-  redis:
-    enabled: false
 
-# ---------------------------------------------------------
-# Configuración del Spawn y Teletransporte
-# ---------------------------------------------------------
 spawn:
-  teleport-delay-seconds: 10 # Tiempo de espera para /spawn (se cancela al moverse)
-  cooldown-seconds: 30       # Cooldown entre usos de /spawn
+  teleport-delay-seconds: 10
+  cooldown-seconds: 30
 
-# ---------------------------------------------------------
-# Configuración del Sistema de Facciones & DTR
-# ---------------------------------------------------------
 faction:
-  max-members: 10              # Máximo de jugadores por facción
-  max-allies: 1               # Máximo de alianzas permitidas
+  max-members: 10
+  max-allies: 1
   dtr:
-    base-per-player: 1.0      # DTR otorgado por cada jugador
-    max-dtr: 5.5              # DTR máximo que puede alcanzar una facción
-    solo-dtr: 1.10             # DTR máximo para facciones de 1 solo jugador
-    death-penalty: 1.0        # DTR descontado por cada muerte de un miembro
-    regen-per-minute: 0.1     # Velocidad de regeneración de DTR por minuto
-    freeze-minutes-on-death: 30 # Minutos que se congela la regen de DTR al morir
-  claiming:
-    price-per-block: 5.0      # Precio en dinero por bloque al reclamar terreno
-    buffer-from-other-claims: 5 # Distancia mínima de separación entre facciones
-    min-claim-size: 5         # Tamaño mínimo del reclamo (5x5 bloques)
+    base-per-player: 1.0
+    max-dtr: 5.5
+    solo-dtr: 1.10
+    death-penalty: 1.0
+    regen-per-minute: 0.1
+    freeze-minutes-on-death: 30
 
-# ---------------------------------------------------------
-# Habilidades (Custom Ability Items)
-# ---------------------------------------------------------
-abilities:
-  switcher:
-    cooldown-seconds: 15
-  pocket-bard:
-    cooldown-seconds: 30
-  anti-ability-ball:
-    cooldown-seconds: 45
+tablist:
+  header:
+    - "&b&lVYZEX NETWORK"
+    - "&7Servidor HCF / KitMap 1.8.8"
+  footer:
+    - "&7Conectado como &b{player} &7| Ping: &b{ping}ms"
+    - "&emc.vyzex.cc &7| &estore.vyzex.cc"
 
-# ---------------------------------------------------------
-# Scoreboard y Mensajes del Sistema
-# ---------------------------------------------------------
 scoreboard:
   title: "&b&lVyzex &7[1.8.8]"
+  lines:
+    - "&7&m----------------------"
+    - "&eUbicación: &f{claim}"
+    - "{sotw}"
+    - "{eotw}"
+    - "{pvp-timer}"
+    - "{combat-tag}"
+    - "{spawn-tag}"
+    - "{koth}"
+    - "&eFac: &b{faction}"
+    - "&eDTR: {dtr}"
+    - "&eBalance: &a${balance}"
+    - "&eKills: &b{kills}"
+    - "&7&m----------------------"
+    - "&emc.vyzex.cc"
 
 messages:
   prefix: "&b&lVyzex &8» &7"
-  # Mensajes personalizables para facciones, SOTW y Deathban...
+  border-reached: "&cHas alcanzado el límite del mundo ({max} bloques)."
+  # Todos los mensajes del núcleo son 100% editables aquí...
 ```
 
 ---
-
-## 🛠️ Compilación e Instalación
-
-### Requisitos
-- **Java JDK 8** o superior.
-- **Apache Maven 3.6+**.
-
-### Pasos de Compilación
-
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/gallikidog/hcf-core.git
-   cd hcf-core
-   ```
-2. Compila el proyecto con Maven:
-   ```bash
-   mvn clean package
-   ```
-3. El archivo JAR compilado se generará en la carpeta `target/`:
-   ```
-   target/hcf-core-1.0-SNAPSHOT.jar
-   ```
-4. Coloca el archivo `.jar` en la carpeta `plugins/` de tu servidor Spigot/Paper 1.8.8 e inícialo.
-
----
-
 <p center="align">
   Desarrollado con ❤️ para <b>Vyzex Network</b> por <b>Valen</b>.
 </p>
