@@ -22,6 +22,8 @@
 - [🎒 Administración de Kits & Persistencia en MongoDB (`/kitsadmin`)](#-administración-de-kits--persistencia-en-mongodb-kitsadmin)
 - [🔮 Mecánicas Avanzadas de Ender Pearls (Fence Gates & Hilos)](#-mecánicas-avanzadas-de-ender-pearls-fence-gates--hilos)
 - [💥 Habilidades Únicas & Efectos de Armadura](#-habilidades-únicas--efectos-de-armadura)
+- [🛡️ Clases PvP (Bard, Archer, Rogue)](#️-clases-pvp-bard-archer-rogue)
+- [🛠️ Mecánicas de Supervivencia (Combat Logger & Auto-Stairs)](#️-mecánicas-de-supervivencia-combat-logger--auto-stairs)
 - [🛣️ Generador Asíncrono de Carreteras (RoadGen 3D)](#️-generador-asíncrono-de-carreteras-roadgen-3d)
 - [📜 Guía Completa de Comandos & Permisos](#-guía-completa-de-comandos--permisos)
   - [👥 Comandos para Jugadores](#-comandos-para-jugadores)
@@ -247,6 +249,32 @@ Vyzex Core incluye un sistema avanzado e interactivo de **Administración y Crea
 
 ---
 
+## 🛡️ Clases PvP (Bard, Archer, Rogue)
+
+Vyzex Core implementa un sistema avanzado de clases PvP basadas en armaduras con mecánicas dinámicas:
+
+1. **Bard (Armadura de Oro)**:
+   - **Pasiva**: Regenera energía pasivamente a lo largo del tiempo.
+   - **Activa**: Permite usar ítems específicos (Azúcar para Velocidad, Hierro para Resistencia, Pluma para Salto) consumiendo energía para brindar beneficios de área (20 bloques) a los miembros de la facción.
+2. **Archer (Armadura de Cuero)**:
+   - **Marca de Arquero**: Impactar a un enemigo con una flecha lo marca durante 5 segundos, aumentando todo el daño que recibe en un 25%.
+3. **Rogue (Armadura de Malla)**:
+   - **Backstab**: Apuñalar a un jugador por la espalda con una Espada de Oro inflige un daño crítico masivo (daño verdadero), consumiendo el arma con un tiempo de reutilización de 15 segundos.
+
+---
+
+## 🛠️ Mecánicas de Supervivencia (Combat Logger & Auto-Stairs)
+
+1. **Combat Logger NPC**:
+   - Al desconectarse en medio de un combate (*Combat Tag* activo), aparecerá un Aldeano estático (sin IA) portando el nombre del jugador en color rojo.
+   - Si el NPC es asesinado, soltará todo el inventario y armadura del jugador original, el cual aparecerá muerto al reconectarse.
+   - El NPC desaparecerá y el jugador se salvará si sobrevive los 30 segundos en el mundo.
+2. **Auto-Stairs (Limpiador de Cobblestone)**:
+   - Para evitar la creación intencional o accidental de "monstruos de piedra", cuando la lava y el agua entran en contacto en este servidor, se generan automáticamente **Escaleras de Cobblestone** en su lugar.
+   - Esto permite construir defensas en las facciones que son transitables y mucho menos molestas.
+
+---
+
 ## 🛣️ Generador Asíncrono de Carreteras (RoadGen 3D)
 
 `/roadgen <N|S|E|W> <largo> <ancho> <bloque_base> <bloque_borde>` genera carreteras 3D de forma asíncrona (1,000 bloques por tick) sin caídas de TPS.
@@ -449,6 +477,17 @@ messages:
   border-reached: "&cHas alcanzado el límite del mundo ({max} bloques)."
   # Todos los mensajes del núcleo son 100% editables aquí...
 ```
+
+---
+
+## 🛠️ Compilación e Instalación
+
+```bash
+git clone https://github.com/gallikidog/hcf-core.git
+cd hcf-core
+mvn clean package
+```
+El archivo JAR compilado se generará en `target/hcf-core-1.0-SNAPSHOT.jar`.
 
 ---
 
