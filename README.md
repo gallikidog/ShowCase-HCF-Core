@@ -1,264 +1,241 @@
 # ⚡ Vyzex Core (HCF & KitMap Monolithic Engine) ⚡
 
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg)](https://github.com/gallikidog/hcf-core)
-[![Version](https://img.shields.io/badge/Version-1.0--SNAPSHOT-blue.svg)](https://github.com/gallikidog/hcf-core)
+[![Version](https://img.shields.io/badge/Version-1.3--SNAPSHOT-blue.svg)](https://github.com/gallikidog/hcf-core)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.8.8-orange.svg)](https://spigotmc.org)
 [![Author](https://img.shields.io/badge/Author-Valen-purple.svg)](https://github.com/gallikidog)
 
-**Vyzex Core** es una solución monolítica de alto rendimiento para servidores de **Minecraft HCF (Hardcore Factions)** y **KitMap** en versión **1.8.8**. Diseñada desde cero con arquitectura modular, persistencia híbrida NoSQL (MongoDB/FlatFile), optimizaciones NMS de baja latencia, sistema propio de Nametags por relaciones, personalización 100% de Scoreboard, Tablist y Mensajes, y un sistema completo de eventos, habilidades y gestión de facciones.
+**Vyzex Core** es una solución monolítica de alto rendimiento diseñada específicamente para servidores de **Minecraft HCF (Hardcore Factions)** y **KitMap** en la versión **1.8.8**. Construido desde cero con una arquitectura modular y optimizada, agrupa todas las funcionalidades necesarias para una network competitiva sin depender de decenas de plugins externos.
 
 ---
 
 ## 📋 Tabla de Contenidos
 - [✨ Características Principales](#-características-principales)
-- [🏷️ Sistema Nativo de Nametags por Relaciones & Focus](#️-sistema-nativo-de-nametags-por-relaciones--focus)
-- [🎮 Modos de Juego (HCF vs KITMAP)](#-modos-de-juego-hcf-vs-kitmap)
-- [📊 Personalización 100% en `config.yml` (Scoreboard, Tablist & Mensajes)](#-personalización-100-en-configyml-scoreboard-tablist--mensajes)
-- [⚔️ Sistema de Facciones & `/f focus`](#️-sistema-de-facciones--f-focus)
-- [👑 Sistema de KOTH (King Of The Hill)](#-sistema-de-koth-king-of-the-hill)
-- [📦 Sistema de Cajas (Crates) & Hologramas NMS](#-sistema-de-cajas-crates--hologramas-nms)
-- [🌌 Sistema de Mundo End & WARZONE END](#-sistema-de-mundo-end--warzone-end)
-- [🪄 Sistema de Encantamientos Avanzados (Tim The Enchanter)](#-sistema-de-encantamientos-avanzados-tim-the-enchanter)
-- [🎒 Administración de Kits & Persistencia en MongoDB (`/kitsadmin`)](#-administración-de-kits--persistencia-en-mongodb-kitsadmin)
-- [🔮 Mecánicas Avanzadas de Ender Pearls (Fence Gates & Hilos)](#-mecánicas-avanzadas-de-ender-pearls-fence-gates--hilos)
-- [💥 Habilidades Únicas & Efectos de Armadura](#-habilidades-únicas--efectos-de-armadura)
-- [🛡️ Clases PvP (Bard, Archer, Rogue)](#️-clases-pvp-bard-archer-rogue)
+- [🏰 Sistema de Facciones & Economía](#-sistema-de-facciones--economía)
+- [🛡️ Clases PvP & Mecánicas de Combate](#️-clases-pvp--mecánicas-de-combate)
+- [⏳ Timers, Deathban & Vidas](#-timers-deathban--vidas)
+- [🏷️ Sistema Nativo de Nametags, Tablist & Scoreboard](#️-sistema-nativo-de-nametags-tablist--scoreboard)
+- [👑 Eventos: KOTH & SOTW/EOTW](#-eventos-koth--sotweotw)
+- [📦 Crates, Kits & Habilidades (Abilities)](#-crates-kits--habilidades-abilities)
 - [🛠️ Mecánicas de Supervivencia (Combat Logger & Auto-Stairs)](#️-mecánicas-de-supervivencia-combat-logger--auto-stairs)
-- [🛣️ Generador Asíncrono de Carreteras (RoadGen 3D)](#️-generador-asíncrono-de-carreteras-roadgen-3d)
+- [🌍 Gestión de Mundos & RoadGen](#-gestión-de-mundos--roadgen)
+- [🔌 Integraciones y APIs](#-integraciones-y-apis)
 - [📜 Guía Completa de Comandos & Permisos](#-guía-completa-de-comandos--permisos)
-- [🔑 Matriz Completa de Permisos](#-matriz-completa-de-permisos)
-- [⚙️ Estructura del `config.yml`](#-estructura-del-configyml)
+- [⚙️ Configuración (`config.yml`)](#️-configuración-configyml)
 - [🛠️ Compilación e Instalación](#️-compilación-e-instalación)
 
 ---
 
 ## ✨ Características Principales
 
-- **Arquitectura Monolítica**: Todo en un solo JAR (Facciones, DTR, Scoreboard, Tablist, Nametags, Crates, KOTH, Economía, Habilidades, Deathban, LunarClient Hook).
-- **Sistema Nativo de Nametags**: Manejo de Nametags por relación con Apollo Nametag Module para Lunar moderno, LunarClient-API legacy como fallback y Scoreboard Teams estables para vanilla 1.8.
-- **Personalización al 100%**: Scoreboard dinámico sin parpadeos, Tablist multilínea y **todos los mensajes** del plugin son totalmente editables desde `config.yml`.
-- **Hologramas 1.8 NMS mediante Paquetes**: Hologramas flotantes sobre las cajas generados por paquetes del cliente (`PacketPlayOutSpawnEntityLiving` / `PacketPlayOutEntityDestroy`). Sincronización continua en carga de chunks y teletransportes sin desaparición visual.
-- **Persistencia Híbrida**: Soporta tanto **MongoDB** para escalabilidad de red como almacenamiento local **YAML** automático.
-- **WorldEdit & FAWE Integration**: Selección nativa por WorldEdit / FastAsyncWorldEdit o Claiming Wand interactiva para definir zonas de KOTH y reclamos de facción.
+- **Arquitectura Monolítica**: Maneja Facciones, Economía, Clases PvP, KOTHs, Crates, Kits, Scoreboard, Tablist y Nametags en un solo núcleo. Olvídate de problemas de compatibilidad entre plugins.
+- **Modo Dual (HCF / KitMap)**: Alterna entre un servidor Hardcore Factions (con Deathbans) y un KitMap (sin Deathbans) con solo cambiar una opción en la configuración.
+- **Persistencia Híbrida**: Soporta **MongoDB** y **Redis** para escalabilidad en red (sincronización de perfiles, kits, etc.) con un sistema de fallback automático a archivos **YAML** locales (`factions.yml`, `profiles.yml`).
+- **Rendimiento Extremo**: Operaciones costosas como generación de carreteras o guardado de bases de datos se realizan de manera asíncrona para mantener los TPS a 20.0.
 
 ---
 
-## 🏷️ Sistema Nativo de Nametags por Relaciones & Focus
+## 🏰 Sistema de Facciones & Economía
 
-Vyzex Core integra su propio motor de **Nametags por relación** con tres rutas de renderizado:
-
-- **Apollo / Lunar moderno**: usa `Apollo Nametag Module` para multilínea real, incluyendo vista propia en F5 cuando Apollo está instalado.
-- **LunarClient-API legacy**: usa `overrideNametag` y `LCPacketNametagsUpdate` como compatibilidad secundaria.
-- **Vanilla 1.8**: usa Scoreboard Teams por viewer con `prefix + nick + suffix`, respetando el límite de 16 caracteres del protocolo.
-
-### 🎨 Reglas de Color por Relaciones
-- **Miembros de Facción (`Teammate`)**: Nombre en **Verde (`&a`)**.
-- **Aliados (`Ally`)**: Nombre en **Rosa (`&d`)**.
-- **Enemigos / Sin Facción (`Enemy`)**: Nombre en **Amarillo (`&e`)**.
-- **Enfocados (`Focus`)**: Nombre en **Rojo Claro (`&c`)** al usar `/f focus <facción|jugador>`.
-
-### 📈 Reglas de Color para DTR
-- **DTR Positivo (`>= 0.0`)**: DTR formateado en **Verde (`&a`)**.
-- **DTR Negativo (`< 0.0` / Raidable)**: DTR formateado en **Rojo (`&c`)**.
-
-### 👻 Invisibilidad & Vanish
-- Si un jugador consume una **Poción de Invisibilidad**, entra en **Vanish** (`vanished`/`invisible`) o es un Staff oculto mediante AquaCore/Vanish, **su Nametag se oculta al 100% automáticamente**.
+Un sistema de facciones robusto y diseñado para la competitividad:
+- **Roles Avanzados**: Líder, Co-Líder, Capitán, Miembro y **Recluta** (con permisos limitados para evitar robos o "insiding").
+- **DTR (Death Till Raidable)**: Cálculo dinámico de DTR. Si el DTR cae a `<= 0`, la facción se vuelve *Raidable* y sus cofres y bloques pueden ser rotos por enemigos.
+- **Regeneración de DTR**: Cuando una facción no está *congelada* (freeze por muerte), su DTR se regenera asíncronamente (ej. 0.1 por minuto).
+- **Claiming System**: Selección de reclamos mediante una **Claiming Wand** (con pilares visuales holográficos mediante paquetes que no alteran el mundo) o integración nativa con FAWE/WorldEdit (`/f claim`).
+- **Chat de Facciones**: Canales dedicados (`/f c p` Capitanes, `/f c a` Alianza, `/f c f` Facción) o uso de prefijos rápidos (`!` para facción, `@` para aliados).
+- **Focus System**: `/f focus <nombre>` cambia el nametag de la facción enemiga a rojo para facilitar la coordinación en teamfights.
+- **Facciones del Sistema**: Zonas protegidas (`Spawn`, `Warzone`, `Roads`) administrables vía GUI interactiva (`/f adminfactions`).
+- **Economía Integrada**: Sistema de balances (`/balance`, `/pay`, `/economy`) con soporte para tiendas virtuales en GUI (`/shop`).
 
 ---
 
-## 🎮 Modos de Juego (HCF vs KITMAP)
+## 🛡️ Clases PvP & Mecánicas de Combate
 
-Vyzex Core permite alternar todo el comportamiento del servidor mediante una sola opción en `config.yml`:
+Vyzex Core implementa un sistema avanzado de clases PvP basadas en la armadura equipada, con mecánicas idénticas a las grandes networks:
 
-```yaml
-core-mode: "HCF" # Opciones: "HCF" o "KITMAP"
-```
+- **Bard (Armadura de Oro)**:
+  - *Pasiva*: Otorga efectos permanentes (Regeneración, Resistencia, etc.) y regenera energía gradualmente hasta 100.
+  - *Activa*: Consume energía al usar ítems (Azúcar para Velocidad, Hierro para Resistencia, Pluma para Salto, Crema de Magma para Fuerza) brindando buffs en área (20 bloques) a su facción.
+- **Archer (Armadura de Cuero)**:
+  - *Marca de Arquero*: Impactar a un enemigo con una flecha lo "marca" por 5 segundos, aumentando el daño que recibe en un 25%.
+- **Rogue (Armadura de Malla)**:
+  - *Backstab*: Apuñalar a un jugador por la espalda con una Espada de Oro inflige un daño masivo (daño verdadero), consumiendo el arma y aplicando un cooldown de 15s.
 
-- **Modo HCF**: Sistema de **Deathban** activo. Al morir, los jugadores son expulsados por un tiempo configurable basado en su rango (`VIP`, `MVP`, `Media`, etc.) o pueden ser revividos usando vidas (`/revive`).
-- **Modo KITMAP**: El sistema de **Deathban** se **desactiva automáticamente**. Las muertes no expulsan a los jugadores ni consumen vidas.
-
----
-
-## 📊 Personalización 100% en `config.yml` (Scoreboard, Tablist & Mensajes)
-
-Tanto el **Tablist**, el **Scoreboard** como **cada mensaje transmitido en el servidor** se pueden personalizar en `config.yml`:
-
-### 📌 Tablist Multilínea & Placeholders
-**Placeholders disponibles en Tablist**: `{player}`, `{ping}`, `{online}`, `{max_online}`, `{faction}`, `{dtr}`, `{balance}`, `{kills}`, `{deaths}`, `{lives}`.
-
-### 📌 Scoreboard Editable Línea por Línea
-**Placeholders disponibles en Scoreboard**:
-- `{claim}` / `{location}`: Nombre del terreno donde está parado el jugador.
-- `{faction}`: Nombre de la facción del jugador.
-- `{dtr}`: DTR actual de la facción.
-- `{balance}`: Dinero en el saldo del jugador.
-- `{kills}`, `{deaths}`, `{lives}`: Estadísticas del jugador.
-- `{footer}`, `{domain}`: IP / Dominio del servidor.
-- Timers dinámicos: `{sotw}`, `{eotw}`, `{pvp-timer}`, `{combat-tag}`, `{spawn-tag}`, `{koth}` (solo se muestran si están activos).
+**Mecánicas Avanzadas de Enderpearls**:
+- **Traspaso de Fence Gates**: Atraviesan puertas de valla abiertas sin buguearse, continuando su trayectoria.
+- **Tripwires**: Colisionan instantáneamente con hilos trampa (`TRIPWIRE`), teletransportando al jugador al hilo sin atravesarlo.
+- **Bloqueo**: Bloqueadas durante el Combat Tag y dentro de Safezones.
 
 ---
 
-## ⚔️ Sistema de Facciones & `/f focus`
+## ⏳ Timers, Deathban & Vidas
 
-- **Reclamo de Terrenos (Claiming)**: Selección con **Claiming Wand** o **WorldEdit/FAWE**. Pilares holográficos de cristal y partículas al seleccionar esquinas.
-- **Raidable & DTR**: Calculo dinámico de DTR. Al caer a `<= 0.0 DTR`, la facción queda en estado **Raidable**.
-- **Comando Focus**: `/f focus <facción|jugador>` cambia automáticamente los Nametags de los enemigos objetivo a **Rojo Claro (`&c`)**. Usar `/f unfocus` para limpiar el objetivo.
-- **Canales de Chat**: `/f c f` (Facción), `/f c a` (Alianza), `/f c p` (Capitanes), `/f c public` (Público).
-- **Facciones del Sistema**: `Spawn` (Safezone), `WARZONE END` (Warzone automática del End) y facciones personalizadas administrables vía GUI interactiva (`/f adminfactions`).
-
----
-
-## 👑 Sistema de KOTH (King Of The Hill)
-
-- **Asistente de Creación en 2 Fases**: Recompensa económica en chat e ítems de premio vía GUI.
-- **Premios Automáticos**: Dinero al banco de la facción victoriosa e ítems entregados al jugador.
-- **Eliminación limpia**: Comando `/koth delete <nombre>`.
+- **Combat Tag (NPC Logger)**: Al entrar en combate, se bloquean comandos (excepto whitelist) y Enderpearls. Si un jugador se desconecta, aparece un **Combat Logger NPC (Aldeano)** con su vida e inventario durante 30 segundos (configurable). Si el NPC muere, el jugador pierde su inventario, recibe DTR penalty y Deathban. Si el NPC sobrevive, desaparece y el jugador se reconecta sin penalizaciones.
+- **Limpieza de Combat Tag al Morir**: Al morir, el Combat Tag se elimina instantáneamente, permitiendo reaparecer en el Spawn sin restricciones de combate. El atacante mantiene su temporizador activo.
+- **Bloqueo de Enderpearls a Safezone**: Los jugadores con Combat Tag no pueden lanzar enderpearls hacia el interior de una Safezone. La perla se cancela y se reembolsa automáticamente, reseteando el cooldown.
+- **PvP Timer**: Protección inicial de 30 minutos para nuevos jugadores (`/pvp enable` para desactivar).
+- **Teletransportes**: Timer para `/spawn`, `/f hq`, `/f stuck` y `/logout` que se cancela al recibir daño o moverse.
+- **Cooldowns de Ítems**: Golden Apples, Crapples y Enderpearls.
+- **Deathban**: Al morir en modo HCF, el jugador es baneado temporalmente. Multiplicadores por rango VIP (configurables en permisos).
+- **Sistema de Vidas**: Jugadores pueden recolectar vidas, enviarlas (`/lives send`) o revivir a compañeros caídos (`/revive`).
+- **Persistencia en Tiempo Real**: Kills, muertes, balance, vidas y Deathbans se guardan inmediatamente en MongoDB, Redis y archivos YAML tras cada evento, evitando pérdidas por reinicios o crasheos del servidor.
 
 ---
 
-## 📦 Sistema de Cajas (Crates) & Hologramas NMS
+## 🏷️ Sistema Nativo de Nametags, Tablist & Scoreboard
 
-- **Cajas Personalizadas**: Recompensas configurables con porcentajes de caída.
-- **Hologramas Inalterables por Chunks**: Proximidad de 64 bloques con actualización constante mediante paquetes NMS al cargar chunks o cambiar de mundo.
-- **Evento Keyall**: Comando `/keyall <caja> <cantidad>` para repartir llaves globales.
+Motor ultra-optimizado y sin parpadeos (Flicker-free):
 
----
-
-## 🌌 Sistema de Mundo End & WARZONE END
-
-- **Warzone Automática**: Reclamado automático como `WARZONE END`.
-- **Protección & PvP**: Construir/destruir bloqueado; PvP 100% activo.
-- **Salida por Agua (`End Exit`)**: Contacto con agua o portales en el End teletransportan limpia y suavemente a la ubicación fijada con `/setendexit`.
-- **Muerte en el Vacío**: Caer al vacío en el End ocasiona la muerte normal del jugador.
-
----
-
-## 🪄 Sistema de Encantamientos Avanzados (Tim The Enchanter)
-
-- **Niveles Custom e Inseguros**: Encantamientos sin límites vainilla (ej: Sharpness 10, Protection 10, Knockback 1000).
-- **Subcomandos**: `/enchant <encantamiento> <nivel|max>`, `/enchant all [nivel]`, `/enchant natural [nivel]`.
-- **Alias**: Nombres cortos (`sharp`, `prot`, `eff`, `unb`, `kb`, `fa`, `loot`, `fort`, `power`, `thorns`).
+- **Nametags por Relación**:
+  - 🟩 **Compañeros** (`Teammate`)
+  - 🟪 **Aliados** (`Ally`)
+  - 🟨 **Enemigos** (`Enemy`)
+  - 🟥 **Focus** (`Focused` vía `/f focus`)
+- **Renderizado Adaptativo de Nametags**:
+  - **Apollo**: Soporte para Lunar Client moderno (nametags multilínea).
+  - **LunarClient-API**: Soporte para LC Legacy.
+  - **Vanilla 1.8**: Fallback a Scoreboard Teams sin bugs.
+- **Scoreboard Dinámico**: Panel lateral 100% configurable, se ocultan automáticamente las líneas de los timers que no están activos para ahorrar espacio en pantalla.
+- **Tablist Personalizada**: Headers y footers totalmente configurables desde el `config.yml`.
+- **Vanish / Invisibilidad**: Compatible con AquaCore y pociones de invisibilidad; oculta completamente los nametags.
 
 ---
 
-## 🎒 Administración de Kits & Persistencia en MongoDB (`/kitsadmin`)
+## 👑 Eventos: KOTH & SOTW/EOTW
 
-Vyzex Core incluye un sistema avanzado e interactivo de **Administración y Creación de Kits** con almacenamiento híbrido en **MongoDB** y respaldo en YAML:
-
-- **Flujo de Selección Interactivo**: Abre el menú GUI (`/kitsadmin`), selecciona un kit, equipa tu personaje con la armadura e ítems, y guárdalo usando `/kitsadmin save`.
-- **Serialización Total de ítems**: Guarda materiales, cantidades, durabilidad, nombres personalizados, lore y todos los niveles de encantamientos.
-- **Persistencia NoSQL (MongoDB)**: Los kits se guardan en la base de datos MongoDB. Si MongoDB no está habilitado, usa archivos locales automáticamente como fallback.
+- **KOTH (King of the Hill)**: Captura de zonas con mecánicas de *Knockback* (los jugadores son empujados si alguien de otra facción entra al cap). Asistente de creación en 2 fases (`/koth create`), loot configurable por GUI y recompensas automáticas al banco de la facción y al inventario del ganador.
+- **SOTW (Start of the World)**: Temporizador global donde el PvP está desactivado. Jugadores pueden usar `/sotw enable` para entrar al combate temprano.
+- **EOTW (End of the World)**: Modo apocalíptico donde todas las facciones se vuelven *Raidable* (DTR congelado) y el Deathban es permanente.
 
 ---
 
-## 🔮 Mecánicas Avanzadas de Ender Pearls (Fence Gates & Hilos)
+## 📦 Crates, Kits & Habilidades (Abilities)
 
-1. **Puertas de Valla ABIERTAS (Fence Gate Pass-through)**:
-   - Si una puerta de valla está **ABIERTA**, las Ender Pearls traspasan la valla en mid-air y continúan volando hacia su objetivo.
-   - Si la puerta de valla está **CERRADA**, la Ender Pearl colisiona de forma normal.
-2. **Colisión en Hilos de Trampa (`TRIPWIRE` / `STRING`)**:
-   - Las Ender Pearls **colisionan inmediatamente al hacer contacto** con un hilo de trampa. Teletransporta al jugador al bloque exacto del hilo con sonido y daño normal sin atravesarlo.
-3. **Restricción en Safezones & Cooldown**: Bloqueo total del lanzamiento dentro de reclamaciones Safezone.
-
----
-
-## 💥 Habilidades Únicas & Efectos de Armadura
-
-1. **Switcher Ball**: Lanza una bola de nieve a un enemigo para cambiar posiciones.
-2. **Pocket Bard**: Pepita de oro que otorga Fuerza II y Resistencia I a tu facción.
-3. **Anti-Ability Ball**: Huevo que inhibe las habilidades del enemigo durante 10 segundos.
-4. **Armor Effects (`/armoreffect <efecto> [nivel]`)**: Aplica efectos de poción permanentes con duración infinita al equipar piezas de armadura, sin parpadeos visuales al remover los reenvíos de paquetes por segundo.
-
----
-
-## 🛡️ Clases PvP (Bard, Archer, Rogue)
-
-Vyzex Core implementa un sistema avanzado de clases PvP basadas en armaduras con mecánicas dinámicas:
-
-1. **Bard (Armadura de Oro)**: Regenera energía pasivamente a lo largo del tiempo. Permite usar ítems específicos consumiendo energía para brindar beneficios de área (20 bloques) a los miembros de la facción.
-2. **Archer (Armadura de Cuero)**: Impactar a un enemigo con una flecha lo marca durante 5 segundos, aumentando todo el daño que recibe en un 25%.
-3. **Rogue (Armadura de Malla)**: Apuñalar a un jugador por la espalda con una Espada de Oro inflige un daño crítico masivo (daño verdadero), consumiendo el arma con un tiempo de reutilización de 15 segundos.
+- **Sistema de Kits Avanzado (`/kitsadmin`)**: Editor de kits 100% en GUI. Guarda inventarios, armaduras (slots precisos) y encantamientos directamente en MongoDB. Los jugadores los reclaman con `/kits`.
+- **Crates NMS (`/crates`)**: Cajas de recompensas con **hologramas flotantes** generados vía paquetes NMS (`PacketPlayOutSpawnEntityLiving`). Inmunes a problemas de recarga de chunks. Soporta eventos `/keyall`.
+- **Habilidades Únicas (Abilities)**:
+  - *Switcher Ball*: Cambia de posición con el enemigo.
+  - *Pocket Bard*: Da buffs de área temporales.
+  - *Anti-Ability Ball*: Inhibe el uso de habilidades del oponente.
+- **Efectos de Armadura (`/armoreffect`)**: Aplica pociones permanentes (sin parpadeos) a piezas de armadura custom.
+- **Tim The Enchanter (`/enchant`)**: Permite colocar niveles inseguros de encantamientos (ej: Sharpness 10) saltándose las restricciones de Vanilla.
 
 ---
 
 ## 🛠️ Mecánicas de Supervivencia (Combat Logger & Auto-Stairs)
 
-1. **Combat Logger NPC**: Al desconectarse en medio de un combate (*Combat Tag* activo), aparecerá un Aldeano estático (sin IA) portando el nombre del jugador en color rojo.
-2. **Auto-Stairs (Limpiador de Cobblestone)**: Cuando el agua y la lava colisionan, en lugar de generar un bloque de piedra rojiza (Cobblestone), genera automáticamente una **Escalera de Cobblestone**, facilitando la movilidad.
+- **Auto-Stairs (Limpiador de Cobblestone)**: Para evitar la creación de "monstruos de piedra", cuando el agua y la lava colisionan, se genera automáticamente una **Escalera de Cobblestone** en su lugar, permitiendo construir defensas transitables.
+- **Prevención de Glitches**: Bloqueo de perlas a través de bloques sólidos o puertas cerradas, mitigando el uso de clientes modificados (hacks) para atravesar bases.
 
 ---
 
-## 🛣️ Generador Asíncrono de Carreteras (RoadGen 3D)
+## 🌍 Gestión de Mundos & RoadGen
 
-`/roadgen <N|S|E|W> <largo> <ancho> <bloque_base> <bloque_borde>` genera carreteras 3D de forma asíncrona (1,000 bloques por tick) sin caídas de TPS.
+- **Límites de Mundo (Borders)**: Bordes de cristal configurables con rebote y mensajes (`/setborder`).
+- **Sistema de End**:
+  - Reclamo automático `WARZONE END`.
+  - Sistema de **End Exit**: Salida al tocar agua o portal, teletransportando a `/setendexit` (ideal para atrapar jugadores en el spawn del End).
+- **RoadGen 3D (`/roadgen`)**: Generador de carreteras asíncrono. Crea vías perfectas de miles de bloques a un ritmo de 1000 bloques por tick, sin bajar los TPS del servidor.
+
+---
+
+## 🔌 Integraciones y APIs
+
+El core está diseñado para integrarse fluidamente con el ecosistema actual de servidores:
+- **AquaCore / Rank Cores**: Soporte nativo para staff-mode, vanish y rangos.
+- **Lunar Client / Apollo**: Waypoints automáticos para HQ de facción, focus de jugadores y nametags nativos del cliente.
+- **PlaceholderAPI**: Decenas de variables exportadas (`%hcf_faction%`, `%hcf_dtr%`, `%hcf_lives%`, etc.) para usar en otros plugins (ej: Tablist externo).
+- **MongoDB & Redis**: Preparado para sincronización en redes (BungeeCord / Velocity).
 
 ---
 
 ## 📜 Guía Completa de Comandos & Permisos
 
-### 👥 Comandos para Jugadores
+### 👥 Comandos de Jugador (Sin permisos especiales)
 | Comando | Alias | Descripción |
 | :--- | :--- | :--- |
-| `/f focus <fac\|jugador>`| - | Enfoca a una facción o jugador (Nametag rojo) |
-| `/f create <nombre>` | `/t`, `/team` | Crea una nueva facción |
-| `/f disband` | - | Disuelve la facción (Solo Líder) |
-| `/f show [nombre]` | `/f info` | Muestra la información de una facción |
-| `/f join <facción>` | - | Se une a una facción con invitación |
-| `/f sethq` | `/f sethome` | Establece el HQ de la facción (Capitán+) |
-| `/f hq` | `/f home` | Teletransporta al HQ de la facción |
-| `/f deposit <cantidad>` | - | Deposita dinero en el banco de la facción |
-| `/f claim` / `/f unclaim` | - | Entrega la Claiming Wand para reclamar terreno (Capitán+) |
-| `/f map` | - | Muestra el mapa de reclamos (Pillars visuales) |
-| `/f chat [p\|f\|a\|public]`| `/f c` | Cambia el canal de chat de la facción |
-| `/sotw enable` | - | Desactiva tu inmunidad personal de SOTW |
-| `/pvp enable` | - | Desactiva tu protección de PvP Timer |
-| `/lives send <jugador> <cant>`| - | Envía vidas a otro jugador |
-| `/kits` | `/kit` | Muestra y equipa kits disponibles |
-| `/shop` | `/tienda` | Abre el menú de la Tienda Virtual |
-| `/spawn` | - | Inicia el teletransporte al Spawn |
+| `/f help` | - | Muestra la ayuda de facciones. |
+| `/f create <nombre>` | `/t`, `/team` | Crea una nueva facción. |
+| `/f join <nombre>` | - | Se une a una facción con invitación. |
+| `/f leave` | - | Abandona tu facción actual. |
+| `/f show [jugador\|facción]`| `/f info`, `/f i` | Muestra estadísticas (DTR, Kills, Balance, Miembros). |
+| `/f map` | - | Muestra visualmente los límites de claims cercanos. |
+| `/f chat [p\|f\|a\|public]` | `/f c` | Cambia el canal de chat. |
+| `/f focus <jugador\|facción>`| - | Enfoca a un objetivo (Nametag Rojo para todos tus aliados). |
+| `/f unfocus` | - | Remueve el objetivo de focus. |
+| `/f sethq` / `/f hq` | `/f sethome`, `/f home` | Establece y viaja a la base de la facción (Capitán+). |
+| `/f claim` / `/f unclaim` | - | Obtén la varita de reclamo o borra tu reclamo (Capitán+). |
+| `/f invite <jugador>` | - | Invita a un jugador (Capitán+). |
+| `/f kick <jugador>` | - | Expulsa a un miembro (Capitán+). |
+| `/f promote <jugador>` | - | Promueve a un miembro (Líder). |
+| `/f demote <jugador>` | - | Degrada a un miembro (Líder). |
+| `/f leader <jugador>` | - | Traspasa el liderazgo (Líder). |
+| `/f deposit <cant>` | - | Deposita dinero al banco de la facción. |
+| `/f withdraw <cant>` | - | Retira dinero del banco (Co-Líder+). |
+| `/f ally <fac>` / `/f unally`| - | Gestiona alianzas (Co-Líder+). |
+| `/pvp enable` | - | Desactiva tu PvP Timer (Pierdes protección). |
+| `/pvp time` | - | Muestra tu tiempo restante. |
+| `/lives` | - | Muestra tus vidas disponibles. |
+| `/lives send <jugador> <cant>`| - | Regala tus vidas a otro jugador. |
+| `/revive <jugador>` | - | Consume 1 de tus vidas para revivir a un amigo deathbaneado. |
+| `/spawn` | - | Teletransporte al Spawn (Cooldown cancelable por daño). |
+| `/f stuck` | - | Teletransporte a una zona segura cuando estás atrapado (Configurable). |
+| `/logout` | - | Desconexión segura (espera el timer sin moverse ni recibir daño). |
+| `/balance [jugador]` | `/bal`, `/eco` | Revisa tu dinero. |
+| `/kits` | `/kit` | Abre el menú GUI de Kits. |
+| `/shop` | `/tienda` | Abre la tienda virtual GUI. |
 
-### 🛡️ Comandos para Staff / Admin
-| Comando | Descripción | Permiso Requerido |
+### 🛡️ Comandos de Administración (`hcf.admin`)
+| Comando | Descripción | Permiso Adicional |
 | :--- | :--- | :--- |
-| `/hcf reload` | Recarga configuraciones. | `hcf.admin` |
-| `/f admin` | GUI para gestionar facciones del sistema. | `hcf.admin` |
-| `/f setdtr <fac> <valor>` | Modifica el DTR de una facción. | `hcf.admin` |
-| `/sotw start <tiempo>` | Inicia evento SOTW. | `hcf.admin` |
-| `/eotw start` | Inicia el evento EOTW. | `hcf.admin` |
-| `/timer <add\|remove>` | Modifica timers a jugadores. | `hcf.admin` |
-| `/keyall <caja> <cant>` | Evento de llaves global. | `hcf.admin` |
-| `/kitsadmin` | GUI para crear/editar Kits. | `hcf.admin` |
-| `/crates` | Creación/Edición/Setplace de Cajas. | `hcf.admin` |
-| `/ability give` | Entrega ítems de habilidad. | `hcf.admin` |
-| `/armoreffect add` | Aplica efecto permanente a armadura. | `hcf.admin` |
-| `/koth create <nombre>` | Crea un KOTH. | `hcf.admin.koth` |
-| `/koth start <nombre>` | Inicia un evento KOTH. | `hcf.admin.koth` |
-| `/setborder <distancia>` | Establece el límite del mundo. | `hcf.admin` |
-| `/setendexit` | Define salida del End (`End Exit`). | `hcf.admin` |
-| `/roadgen <dir> <l><a...>`| Genera carreteras asíncronamente. | `hcf.admin` |
-| `/enchant <ench> <lvl>` | Encantamientos sin límites. | `hcf.command.enchant` |
+| `/hcf reload` | Recarga las configuraciones (`config.yml`, `lang.yml`). | `hcf.admin` |
+| `/f adminfactions` | GUI interactiva para crear/editar facciones de Sistema. | `hcf.admin` |
+| `/f setdtr <fac> <valor>` | Modifica el DTR de una facción (útil para eventos). | `hcf.admin` |
+| `/f setbalance <fac> <valor>`| Modifica el balance del banco de una facción. | `hcf.admin` |
+| `/f forcejoin <fac>` | Fuerza tu entrada a una facción sin invitación. | `hcf.admin` |
+| `/f forceleader <fac>` | Toma el liderazgo forzado de una facción. | `hcf.admin` |
+| `/f forcedisband <fac>` | Elimina una facción del servidor por la fuerza. | `hcf.admin` |
+| `/sotw start <tiempo>` | Inicia el evento SOTW (Start Of The World). | `hcf.admin` |
+| `/sotw end` | Finaliza el evento SOTW. | `hcf.admin` |
+| `/eotw start` / `/eotw end` | Inicia/Finaliza el EOTW (Raidable y Ban permanente). | `hcf.admin` |
+| `/timer <add\|remove> <j> <t>`| Añade o quita timers (Combat Tag, Enderpearl, etc). | `hcf.admin` |
+| `/lives <add\|set> <j> <cant>`| Otorga o setea vidas mágicamente. | `hcf.admin` |
+| `/revive <jugador>` | Revive sin consumir vidas como administrador. | `hcf.admin` |
+| `/economy <set\|give\|take>` | Control total sobre el dinero de los jugadores. | `hcf.admin` |
+| `/kitsadmin` | Entorno GUI de Creación y Edición de Kits (Guarda inventario). | `hcf.admin` |
+| `/crates` | Gestión de cajas (Crear, Editar Loot, Setplace Hologramas). | `hcf.admin` |
+| `/keyall <caja> <cant>` | Reparte llaves a todos los online. | `hcf.admin` |
+| `/ability give <j> <t> <c>` | Da ítems de habilidades custom. | `hcf.admin` |
+| `/armoreffect add <eff> <lvl>`| Añade efecto permanente al ítem en mano. | `hcf.admin` |
+| `/koth create <nombre>` | Crea un KOTH (Setup en 2 pasos). | `hcf.admin.koth` |
+| `/koth setcapzone <nombre>` | Define la zona de captura. | `hcf.admin.koth` |
+| `/koth loot <nombre>` | Edita el loot del KOTH por GUI. | `hcf.admin.koth` |
+| `/koth start\|stop <nombre>` | Controla un evento KOTH. | `hcf.admin.koth` |
+| `/setborder <distancia>` | Ajusta el radio del mundo. | `hcf.admin` |
+| `/setendexit` | Establece a dónde teletransporta el agua del End. | `hcf.admin` |
+| `/roadgen <dir> <l><a...>` | Generador de carreteras 3D. | `hcf.admin` |
+| `/enchant <ench> <lvl\|max>` | Encanta ignorando límites Vanilla (TimTheEnchanter). | `hcf.command.enchant` |
 
----
-
-## 🔑 Matriz Completa de Permisos
-
-| Nodo de Permiso | Descripción |
+### 🔑 Matriz de Permisos (Bypass & VIPs)
+| Nodo de Permiso | Función |
 | :--- | :--- |
-| `hcf.admin` | Permiso de administración general. |
-| `hcf.admin.koth` | Permiso exclusivo para la administración de eventos KOTH. |
-| `hcf.admin.bypass` / `hcf.admin.build` | Permite construir y destruir en zonas protegidas. |
-| `hcf.command.enchant` | Permite utilizar `/enchant`. |
-| `hcf.deathban.bypass` | Exime al jugador de ser sancionado con Deathban. |
-| `hcf.deathban.media` | Reduce el tiempo de Deathban a 15 minutos. |
-| `hcf.deathban.mvp` | Reduce el tiempo de Deathban a 30 minutos. |
-| `hcf.deathban.vip` | Reduce el tiempo de Deathban a 45 minutos. |
+| `hcf.admin` | Otorga todos los comandos de administración. |
+| `hcf.admin.bypass` | Permite construir/destruir en zonas protegidas (Spawn, Claims de otras facciones) y atacar en SOTW. |
+| `hcf.deathban.bypass` | Evita que el jugador sea baneado al morir (Útil para Admins o YouTubers especiales). |
+| `hcf.deathban.media` | Reduce el tiempo de muerte a la configuración de MEDIA. |
+| `hcf.deathban.mvp` | Reduce el tiempo de muerte a la configuración de MVP. |
+| `hcf.deathban.vip` | Reduce el tiempo de muerte a la configuración de VIP. |
 
 ---
 
-## ⚙️ Estructura del `config.yml`
+## ⚙️ Configuración (`config.yml`)
 
 El núcleo es altamente configurable y se ha diseñado pensando en escalabilidad. 
-A continuación se muestra un extracto del archivo `config.yml` con sus principales secciones debidamente comentadas:
+Todos los aspectos numéricos, opciones de base de datos, timers, y formatos visuales se controlan desde `config.yml`.
+
+> **Nota importante:** Para modificar mensajes, prefijos, errores o notificaciones del chat, deberás editar el archivo `lang.yml`, el cual se genera automáticamente al iniciar el servidor por primera vez.
+
+Aquí tienes un ejemplo de la estructura del `config.yml`:
 
 ```yaml
 # =========================================================
@@ -279,6 +256,14 @@ database:
     host: "127.0.0.1"
     port: 27017
     database: "hcf_core"
+    username: ""
+    password: ""
+    auth-source: "admin"
+  redis:
+    enabled: false
+    host: "127.0.0.1"
+    port: 6379
+    password: ""
 
 # ---------------------------------------------------------
 # Spawn & Teleportation Settings
@@ -293,8 +278,9 @@ spawn:
 timers:
   pvp-timer-seconds: 1800 # Duración del PvP Timer en segundos (30 min)
   combat-tag-seconds: 30  # Duración del Combat Tag en segundos
-  stuck-teleport-seconds: 30
-  logout-teleport-seconds: 30
+  stuck-teleport-seconds: 30 # Delay de /f stuck en segundos
+  logout-teleport-seconds: 30 # Delay de /logout en segundos
+  combat-logger-duration-seconds: 30 # Duración del NPC Combat Logger en segundos
   apple-cooldown-seconds: 10
   gapple-cooldown-seconds: 3600
   enderpearl-cooldown-seconds: 15
@@ -318,9 +304,40 @@ faction:
     min-claim-size: 5
     wand:
       name: "&b&lClaiming Wand &7(Right/Left Click)"
+      lore:
+        - "&7Left Click Block: &bSet Corner 1"
+        - "&7Right Click Block: &bSet Corner 2"
+        - "&7Shift + Left Click Air: &bConfirm Claim"
+        - "&7Shift + Right Click Air: &bCancel Selection"
 
 # ---------------------------------------------------------
-# Nametag Settings (Relation Colors)
+# Abilities / Custom Ability Items System
+# ---------------------------------------------------------
+abilities:
+  switcher:
+    name: "&b&lSwitcher Ball"
+    material: "SNOWBALL"
+    cooldown-seconds: 15
+    lore:
+      - "&7Lanza esta bola de nieve a un enemigo"
+      - "&7para cambiar posiciones al impactar."
+  pocket-bard:
+    name: "&e&lPocket Bard"
+    material: "GOLD_NUGGET"
+    cooldown-seconds: 30
+    lore:
+      - "&7Otorga efectos de fuerza y resistencia"
+      - "&7a los miembros cercanos de tu facción."
+  anti-ability-ball:
+    name: "&c&lAnti-Ability Ball"
+    material: "EGG"
+    cooldown-seconds: 45
+    lore:
+      - "&7Inhibe las habilidades de un jugador"
+      - "&7durante 10 segundos al impactar."
+
+# ---------------------------------------------------------
+# Nametag Settings (Relation Colors & Placeholders)
 # ---------------------------------------------------------
 nametags:
   enabled: true
@@ -329,33 +346,65 @@ nametags:
   lunar:
     enabled: true
     debug: false
+  lunar-lines:
+    - "&6[&2{faction} {dtr}&6]"
+    - "{relation_color}{player}"
+  vanilla:
+    prefix: "&6[&2{faction}&6] {relation_color}"
+    suffix: " &6[{dtr}&6]"
   colors:
     teammate: "&a"
     ally: "&d"
     enemy: "&e"
     focused: "&c"
+    dtr-positive: "&a"
+    dtr-negative: "&c"
 
 # ---------------------------------------------------------
-# Tablist & Scoreboard Settings
+# Tablist Settings
 # ---------------------------------------------------------
 tablist:
   header:
     - "&b&lVYZEX NETWORK"
+    - "&7Servidor HCF / KitMap 1.8.8"
   footer:
     - "&7Conectado como &b{player} &7| Ping: &b{ping}ms"
+    - "&emc.vyzex.cc &7| &estore.vyzex.cc"
 
+# ---------------------------------------------------------
+# Scoreboard & Placeholder Messaging Settings
+# ---------------------------------------------------------
 scoreboard:
   title: "&b&lVyzex &7[1.8.8]"
   lines:
     - "&7&m----------------------"
     - "&eUbicación: &f{claim}"
     - "{sotw}"
+    - "{eotw}"
+    - "{pvp-timer}"
     - "{combat-tag}"
+    - "{apple}"
+    - "{gapple}"
+    - "{enderpearl}"
+    - "{spawn-tag}"
+    - "{koth}"
     - "&eFac: &b{faction}"
     - "&eDTR: {dtr}"
+    - "&eBalance: &a${balance}"
+    - "&eKills: &b{kills}"
     - "&7&m----------------------"
+    - "&emc.vyzex.cc"
+  timers:
+    sotw: "&d&lSOTW: &f{sotw_time}"
+    eotw: "&4&lEOTW: &cRaidable Mode"
+    pvp-timer: "&a&lPvP Timer: &f{pvp_time}"
+    combat-tag: "&c&lCombat Tag: &f{combat_time}"
+    apple: "&e&lApple: &f{apple_time}"
+    gapple: "&6&lGapple: &f{gapple_time}"
+    enderpearl: "&3&lEnderpearl: &f{pearl_time}"
+    spawn-tag: "&eSpawn: &c{spawn_time}s"
+    koth: "&9&lKOTH &7({koth_name}): &f{koth_time}"
 ```
-*(Nota: Todos los mensajes y textos in-game se configuran en el archivo `lang.yml` que se genera automáticamente la primera vez que se inicia el plugin).*
 
 ---
 
@@ -363,14 +412,39 @@ scoreboard:
 
 Para compilar el código fuente y obtener el `.jar` ejecutable:
 
+1. Asegúrate de tener **Git** y **Maven** instalados en tu máquina.
+2. Abre una terminal y ejecuta:
+
 ```bash
 git clone https://github.com/gallikidog/hcf-core.git
 cd hcf-core
 mvn clean package
 ```
-El archivo JAR listo para usar se generará en la carpeta `target/hcf-core-1.0-SNAPSHOT.jar`. Lo puedes colocar en la carpeta `plugins/` de tu servidor Spigot/Paper 1.8.8.
+
+3. El archivo final compilado lo encontrarás en `target/hcf-core-1.3-SNAPSHOT.jar`. 
+4. Cópialo en la carpeta `plugins/` de tu servidor Spigot / Paper 1.8.8.
+5. Inicia el servidor, modifica `config.yml` y `lang.yml` a tu gusto y utiliza `/hcf reload`.
 
 ---
+
+## 📝 Changelog
+
+### V1.3-SNAPSHOT
+- **Combat Logger NPC Mejorado**: Los jugadores que se desconectan en combate ahora spawnean un Aldeano por 30 segundos (configurable). Si es asesinado, el jugador pierde su inventario, DTR y Deathban. Si sobrevive, el jugador se reconecta sin penalizaciones. Compatible con plugins anti-lag (bypass de CreatureSpawnEvent).
+- **Bloqueo de Enderpearls a Safezone**: Los jugadores en combate ya no pueden lanzar enderpearls hacia adentro de una Safezone. La perla se cancela y se reembolsa automáticamente al inventario del jugador reseteando su cooldown.
+- **Remoción de Combat Tag al Morir**: Al morir, el Combat Tag se elimina inmediatamente, permitiendo reaparecer en el Spawn sin restricciones.
+- **Persistencia Completa en Tiempo Real**: Kills, muertes, balance, vidas, facción y Deathbans se guardan inmediatamente en MongoDB, Redis y YAML tras cada evento (muerte, transacción económica, desconexión). Flush síncrono al apagar el servidor.
+- **Carga Síncrona de Perfiles**: La lectura de stats desde Redis/MongoDB se ejecuta en `AsyncPlayerPreLoginEvent` (no en `PlayerJoinEvent`), eliminando condiciones de carrera que reseteaban el balance o las estadísticas al conectarse.
+- **Corrección de Config.yml**: Se eliminó la sección duplicada `timers:` y se unificaron todas las claves de configuración con compatibilidad retroactiva para alias antiguos.
+- **Recarga de Configuración en Caliente**: `/hcf reload` ahora recarga correctamente `config.yml`, `lang.yml` y `classes.yml` en memoria.
+- **Comandos `/f stuck` y `/logout`**: Integrados con la Scoreboard, compatibles con bloqueo en combate y timers configurables.
+
+---
+
+<p align="center">
+  Desarrollado con ❤️ para la comunidad de <b>Vyzex Network</b> por <b>Valen</b>.
+</p>
+
 
 <p align="center">
   Desarrollado con ❤️ para la comunidad de <b>Vyzex Network</b> por <b>Valen</b>.
